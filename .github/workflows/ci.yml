@@ -1,4 +1,7 @@
-name: Build y publicación de imagen
+name: CI
+
+# Selva llega hasta el CI: compila y prueba cada cambio.
+# El despliegue (CD) lo hace Smart Hydro con su Worker de Cloudflare.
 
 on:
   pull_request:
@@ -9,20 +12,16 @@ on:
 
 permissions:
   contents: read
-  packages: write
-
-env:
-  IMAGE: ghcr.io/${{ github.repository_owner }}/web_selva
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Instalar y compilar
@@ -30,34 +29,15 @@ jobs:
           npm ci
           npm run build
         env:
-          SH_STAGING: ${{ github.ref == 'refs/heads/main' && '' || '1' }}
+          # staging = noindex, robots bloqueado y sin GA4; main = producción
+          SH_STAGING: ${{ (github.ref == 'refs/heads/main' || github.base_ref == 'main') && '' || '1' }}
 
-      - name: Prueba de humo (portada, Perú, sitemap y robots)
+      - name: Prueba de humo (portada, Perú, IKOLU, sitemap y robots)
         run: |
           cp -r public .next/standalone/public
           cp -r .next/static .next/standalone/.next/static
           (cd .next/standalone && PORT=3100 node server.js &) ; sleep 4
-          for u in / /pe /sitemap.xml /robots.txt /soluciones/plataforma-ikolu; do
+          for u in / /pe /soluciones/plataforma-ikolu /sitemap.xml /robots.txt; do
             code=$(curl -s -o /dev/null -w "%{http_code}" "http://localhost:3100$u")
             echo "$u $code"; [ "$code" = "200" ] || exit 1
           done
-
-      - name: Login en GHCR
-        if: github.event_name != 'pull_request'
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Construir y publicar imagen
-        if: github.event_name != 'pull_request'
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: true
-          build-args: |
-            SH_STAGING=${{ github.ref == 'refs/heads/main' && '0' || '1' }}
-          tags: |
-            ${{ env.IMAGE }}:${{ github.ref == 'refs/heads/main' && 'latest' || 'staging' }}
-            ${{ env.IMAGE }}:${{ github.sha }}

@@ -9,27 +9,19 @@ npm ci
 npm run dev        # http://localhost:3000 (Chile) y /pe (Perú)
 ```
 
-## Ramas
+## Ramas y despliegue
 
-| Rama | Uso | Imagen |
-| --- | --- | --- |
-| `main` | Producción | `ghcr.io/smart-hydro/web_selva:latest` |
-| `staging` | Revisión (noindex, sin GA4) | `ghcr.io/smart-hydro/web_selva:staging` |
+| Rama | Uso |
+| --- | --- |
+| `main` | Producción (smarthydro.cl y smarthydro.pe) |
+| `staging` | Versión de desarrollo para revisión (noindex, robots bloqueado, sin GA4) |
 
-Cada push compila, prueba la portada, /pe, sitemap y robots, y publica la imagen en GHCR con la etiqueta de la rama y la del commit.
+- **CI (Selva):** cada push y cada *pull request* a `main` o `staging` instala, compila y prueba la portada, /pe, la página de IKOLU, el sitemap y robots (`.github/workflows/ci.yml`).
+- **CD (Smart Hydro):** el despliegue lo hace Smart Hydro con un Worker de Cloudflare a partir de estas ramas.
+- Flujo de cambios: rama de trabajo → *pull request* a `staging` → revisión → *pull request* de `staging` a `main`.
+- Futuras modificaciones se registran como *issues* en este repositorio.
 
-## Producción en el servidor de Smart Hydro
-
-```bash
-docker pull ghcr.io/smart-hydro/web_selva:latest
-docker run -d --name smarthydro-web --restart unless-stopped -p 127.0.0.1:3000:3000 --memory 512m ghcr.io/smart-hydro/web_selva:latest
-```
-
-- El contenedor escucha en el puerto 3000; va detrás del proxy inverso (HTTPS) y de Cloudflare.
-- Ambos dominios (`smarthydro.cl`, `www.smarthydro.cl`, `smarthydro.pe`, `www.smarthydro.pe`) apuntan al mismo contenedor; el sitio elige el país por el `Host`.
-- El proxy debe pasar el encabezado `Host` original.
-- Para actualizar: `docker pull` y recrear el contenedor (o Watchtower sobre la etiqueta `latest`).
-- Volver atrás: correr la imagen con la etiqueta del commit anterior (`ghcr.io/smart-hydro/web_selva:<sha>`).
+Requisitos para el entorno de ejecución: Node 20 o superior, middleware de Next.js (elige el país por el `Host`), una ruta de API (`/api/contacto`) y regeneración incremental (la sección del observatorio se refresca cada 10 minutos).
 
 ## Variables
 
