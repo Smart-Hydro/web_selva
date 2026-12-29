@@ -1,0 +1,39 @@
+{
+  // Worker del sitio web de Smart Hydro (smarthydro.cl y smarthydro.pe).
+  // Generado por Selva; el despliegue (CD) lo administra Smart Hydro.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "smarthydro-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    // Necesario para la revalidación (ISR): el Worker se llama a sí mismo.
+    { "binding": "WORKER_SELF_REFERENCE", "service": "smarthydro-web" }
+  ],
+  "r2_buckets": [
+    // Crear antes del primer despliegue: npx wrangler r2 bucket create smarthydro-web-cache
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "smarthydro-web-cache" }
+  ],
+  "observability": { "enabled": true },
+  // Producción: los dominios se asignan aquí o desde el panel de Cloudflare.
+  // "routes": [
+  //   { "pattern": "smarthydro.cl", "custom_domain": true },
+  //   { "pattern": "www.smarthydro.cl", "custom_domain": true },
+  //   { "pattern": "smarthydro.pe", "custom_domain": true },
+  //   { "pattern": "www.smarthydro.pe", "custom_domain": true }
+  // ],
+  "vars": { "SH_STAGING": "" },
+  "env": {
+    // Versión dev desde la rama staging: npx wrangler deploy --env staging
+    "staging": {
+      "name": "smarthydro-web-staging",
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "smarthydro-web-staging" }],
+      "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "smarthydro-web-cache-staging" }],
+      "vars": { "SH_STAGING": "1" }
+    }
+  }
+}

@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from 'react';
 
 // Formulario de contacto de Selva Boost (subcuenta Smart Hydro). Replica embed.js en React para que
 // funcione también con la navegación interna de Next (el script oficial solo corre una vez).
-const SLUG = 'contacto-web-smart-hydro';
-const BASE = `https://api-saas.selvagencia.com/api/v1/public/forms/${SLUG}/view`;
-
-export default function BoostForm({ titulo = 'Formulario de contacto Smart Hydro' }) {
+// slug por defecto: contacto; el Libro de Reclamaciones usa su propio formulario.
+export default function BoostForm({ titulo = 'Formulario de contacto Smart Hydro', slug = 'contacto-web-smart-hydro' }) {
+  const SLUG = slug;
+  const BASE = `https://api-saas.selvagencia.com/api/v1/public/forms/${SLUG}/view`;
   const ref = useRef(null);
   const [src, setSrc] = useState('');
   useEffect(() => {
@@ -34,7 +34,7 @@ export default function BoostForm({ titulo = 'Formulario de contacto Smart Hydro
     };
     window.addEventListener('message', onMsg);
     return () => window.removeEventListener('message', onMsg);
-  }, []);
+  }, [SLUG, BASE]);
   return (
     <div className="boost-form" id={`selva-form-${SLUG}`}>
       {src && <iframe ref={ref} src={src} title={titulo} loading="lazy" allowtransparency="true" style={{ width: '100%', border: 'none', height: 200, background: 'transparent', display: 'block' }} />}

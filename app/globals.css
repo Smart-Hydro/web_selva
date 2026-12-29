@@ -399,3 +399,4 @@ footer{position:relative;z-index:2}
 .btn.g:hover{background:var(--ondas),rgba(255,255,255,.18)}
 .btn.p{background:var(--ondas),var(--navy)}
 .btn.p:hover{background:var(--ondas),#2A4478}
+.form.libro{display:block}.form.libro .nota{margin-top:14px}

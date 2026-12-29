@@ -1,1 +1,28 @@
-{"name":"smarthydro-web","private":true,"version":"0.1.0","scripts":{"dev":"next dev","build":"next build","start":"next start"},"dependencies":{"lenis":"^1.3.30","lucide-react":"^1.92.0","motion":"^15.0.3","next":"^15.5.29","react":"^19.3.1","react-dom":"^19.3.1"}}
+{
+  "name": "smarthydro-web",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:build": "opennextjs-cloudflare build",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "deploy:staging": "SH_STAGING=1 opennextjs-cloudflare build && opennextjs-cloudflare deploy --env staging",
+    "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
+  },
+  "dependencies": {
+    "lenis": "^1.3.30",
+    "lucide-react": "^1.92.0",
+    "motion": "^15.0.3",
+    "next": "^15.5.29",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@opennextjs/cloudflare": "^1.21.2",
+    "wrangler": "^4.177.0"
+  }
+}
