@@ -1,0 +1,1 @@
+{"name":"smarthydro-web","private":true,"version":"0.1.0","scripts":{"dev":"next dev","build":"next build","start":"next start"},"dependencies":{"lenis":"^1.3.30","lucide-react":"^1.92.0","motion":"^15.0.3","next":"^15.5.29","react":"^19.3.1","react-dom":"^19.3.1"}}
