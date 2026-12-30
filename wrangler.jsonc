@@ -14,25 +14,28 @@
     // Necesario para la revalidación (ISR): el Worker se llama a sí mismo.
     { "binding": "WORKER_SELF_REFERENCE", "service": "smarthydro-web" }
   ],
-  "r2_buckets": [
-    // Crear antes del primer despliegue: npx wrangler r2 bucket create smarthydro-web-cache
-    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "smarthydro-web-cache" }
-  ],
+  // Sin R2 ni otros servicios que activar: la caché incremental sale de los
+  // assets estáticos (ver open-next.config.ts). Si más adelante quieres ISR
+  // con revalidación en runtime, recién ahí conviene crear un bucket R2 y
+  // volver a la caché r2-incremental-cache con su binding NEXT_INC_CACHE_R2_BUCKET.
   "observability": { "enabled": true },
-  // Producción: los dominios se asignan aquí o desde el panel de Cloudflare.
-  // "routes": [
-  //   { "pattern": "smarthydro.cl", "custom_domain": true },
-  //   { "pattern": "www.smarthydro.cl", "custom_domain": true },
-  //   { "pattern": "smarthydro.pe", "custom_domain": true },
-  //   { "pattern": "www.smarthydro.pe", "custom_domain": true }
-  // ],
+  // Producción: al desplegar, Cloudflare asigna estos dominios al Worker
+  // (crea el registro DNS y el certificado si las zonas están en la misma cuenta).
+  // El mismo Worker sirve ambos países; el middleware elige Chile o Perú por el Host.
+  "routes": [
+    { "pattern": "smarthydro.cl", "custom_domain": true },
+    { "pattern": "www.smarthydro.cl", "custom_domain": true },
+    { "pattern": "smarthydro.pe", "custom_domain": true },
+    { "pattern": "www.smarthydro.pe", "custom_domain": true }
+  ],
   "vars": { "SH_STAGING": "" },
   "env": {
     // Versión dev desde la rama staging: npx wrangler deploy --env staging
     "staging": {
       "name": "smarthydro-web-staging",
+      // Sin dominios de producción: se accede por la URL *.workers.dev del Worker de staging.
+      "routes": [],
       "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "smarthydro-web-staging" }],
-      "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "smarthydro-web-cache-staging" }],
       "vars": { "SH_STAGING": "1" }
     }
   }
